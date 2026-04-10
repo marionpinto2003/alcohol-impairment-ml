@@ -1,6 +1,7 @@
 from pathlib import Path
 import pandas as pd
-from sklearn.model_selection import train_test_split
+import numpy as np
+from sklearn.model_selection import GroupKFold
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import (
     accuracy_score,
@@ -17,31 +18,62 @@ DATA_FILE = BASE_DIR / "data" / "processed" / "all_window_features.csv"
 
 df = pd.read_csv(DATA_FILE)
 
+groups = df["pid"]
 X = df.drop(columns=["label", "pid", "mean_TAC", "window_start", "window_end"])
 y = df["label"]
 
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y,
-    test_size=0.2,
-    random_state=42,
-    stratify=y
-)
+gkf = GroupKFold(n_splits=5)
 
-model = RandomForestClassifier(
-    n_estimators=200,
-    random_state=42
-)
+accuracies = []
+precisions = []
+recalls = []
+f1s = []
+roc_aucs = []
 
-model.fit(X_train, y_train)
+all_y_true = []
+all_y_pred = []
+all_y_prob = []
 
-preds = model.predict(X_test)
-probs = model.predict_proba(X_test)[:, 1]
+for fold, (train_idx, test_idx) in enumerate(gkf.split(X, y, groups), start=1):
+    X_train, X_test = X.iloc[train_idx], X.iloc[test_idx]
+    y_train, y_test = y.iloc[train_idx], y.iloc[test_idx]
 
-print("Accuracy:", accuracy_score(y_test, preds))
-print("Precision:", precision_score(y_test, preds))
-print("Recall:", recall_score(y_test, preds))
-print("F1 Score:", f1_score(y_test, preds))
-print("ROC-AUC:", roc_auc_score(y_test, probs))
-print("Confusion Matrix:\n", confusion_matrix(y_test, preds))
-print("Classification Report:\n", classification_report(y_test, preds))
+    model = RandomForestClassifier(
+        n_estimators=200,
+        random_state=42
+    )
 
+    model.fit(X_train, y_train)
+
+    preds = model.predict(X_test)
+    probs = model.predict_proba(X_test)[:, 1]
+
+    accuracies.append(accuracy_score(y_test, preds))
+    precisions.append(precision_score(y_test, preds, zero_division=0))
+    recalls.append(recall_score(y_test, preds, zero_division=0))
+    f1s.append(f1_score(y_test, preds, zero_division=0))
+    roc_aucs.append(roc_auc_score(y_test, probs))
+
+    all_y_true.extend(y_test)
+    all_y_pred.extend(preds)
+    all_y_prob.extend(probs)
+
+    print(f"\nFold {fold}")
+    print("Accuracy:", accuracy_score(y_test, preds))
+    print("Precision:", precision_score(y_test, preds, zero_division=0))
+    print("Recall:", recall_score(y_test, preds, zero_division=0))
+    print("F1 Score:", f1_score(y_test, preds, zero_division=0))
+    print("ROC-AUC:", roc_auc_score(y_test, probs))
+
+print("\n=== Mean Cross-Validation Results ===")
+print("Accuracy:", np.mean(accuracies))
+print("Precision:", np.mean(precisions))
+print("Recall:", np.mean(recalls))
+print("F1 Score:", np.mean(f1s))
+print("ROC-AUC:", np.mean(roc_aucs))
+
+print("\n=== Overall Confusion Matrix ===")
+print(confusion_matrix(all_y_true, all_y_pred))
+
+print("\n=== Overall Classification Report ===")
+print(classification_report(all_y_true, all_y_pred, zero_division=0))
