@@ -1,0 +1,11 @@
+Gait Model — Logistic Regression Results
+
+Accuracy: 0.7735
+Precision: 0.6212
+Recall: 0.5942
+F1 Score: 0.6074
+ROC-AUC: 0.8687
+
+Confusion Matrix:
+[[140  25]
+ [ 28  41]]
