@@ -1,11 +1,13 @@
 from pathlib import Path
 import pandas as pd
-BASE_DIR = Path("/Users/tessapinto/Downloads/ALC")
-OUTPUT_FILE = Path("/Users/tessapinto/Downloads/alcohol-impairment/data/processed/alc_manifest.csv")
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+ALC_BASE_DIR = PROJECT_ROOT.parent / "ALC"
+OUTPUT_FILE = PROJECT_ROOT / "data" / "processed" / "alc_manifest.csv"
 
 rows = []
 
-for wav_path in BASE_DIR.rglob("*.wav"):
+for wav_path in ALC_DIR.rglob("*.wav"):
     session_id = wav_path.parent.name
     parts = wav_path.stem.split("_")   # e.g. 0091009007_h_00
 
@@ -26,6 +28,6 @@ print("\nShape:", df.shape)
 print("\nLabel counts:")
 print(df["label_code"].value_counts())
 
-out_path = Path("/Users/tessapinto/Downloads/alcohol-impairment/data/processed/alc_manifest.csv")
-df.to_csv(out_path, index=False)
-print(f"\nSaved to: {out_path}")
+OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+df.to_csv(OUTPUT_FILE, index=False)
+print(f"\nSaved to: {OUTPUT_FILE}")

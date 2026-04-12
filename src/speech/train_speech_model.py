@@ -9,9 +9,9 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 
 # paths
-DATA_PATH = Path("/Users/tessapinto/Downloads/alcohol-impairment/data/processed/all_mfcc_features_v2.csv")
-MODEL_DIR = Path("/Users/tessapinto/Downloads/alcohol-impairment/models")
-MODEL_DIR.mkdir(parents=True, exist_ok=True)
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+DATA_PATH = BASE_DIR / "data" / "processed" / "all_mfcc_features_v2.csv"
+MODEL_DIR = BASE_DIR / "models"
 
 # load data
 df = pd.read_csv(DATA_PATH)

@@ -8,9 +8,9 @@ from pathlib import Path
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import GroupKFold, cross_val_score
 
-DATA_PATH = Path("/Users/tessapinto/Downloads/alcohol-impairment/data/processed/all_window_features_clean.csv")
-MODELS_DIR = Path("/Users/tessapinto/Downloads/alcohol-impairment/models")
-MODELS_DIR.mkdir(parents=True, exist_ok=True)
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+DATA_PATH = BASE_DIR / "data" / "processed" / "all_window_features.csv"
+MODELS_DIR = BASE_DIR / "models"
 
 FEATURE_COLUMNS = [
     "mean_x",
