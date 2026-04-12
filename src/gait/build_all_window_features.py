@@ -1,3 +1,6 @@
+#Final gait alignment pipeline
+#Segments aligned data into fixed windows and computes statistical gait features
+
 from pathlib import Path
 import pandas as pd
 

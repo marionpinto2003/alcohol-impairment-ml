@@ -1,3 +1,6 @@
+#Final gait model export pipeline
+#Trains model on full dataset and saves for backend inference
+
 import joblib
 import pandas as pd
 import numpy as np

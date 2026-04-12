@@ -1,3 +1,6 @@
+#Final gait model evaluation pipeline
+#Trains and evaluates a Random Forest model using participant-independent GroupKFold validation 
+
 from pathlib import Path
 import pandas as pd
 import numpy as np
@@ -19,7 +22,12 @@ DATA_FILE = BASE_DIR / "data" / "processed" / "all_window_features.csv"
 df = pd.read_csv(DATA_FILE)
 
 groups = df["pid"]
-X = df.drop(columns=["label", "pid", "mean_TAC", "window_start", "window_end"])
+FEATURE_COLUMNS = [
+    "mean_x", "mean_y","mean_z",
+    "std_x", "std_y", "std_z",
+    "mean_magnitude", "std_magnitude"
+ ]
+X = df[FEATURE_COLUMNS]
 y = df["label"]
 
 gkf = GroupKFold(n_splits=5)

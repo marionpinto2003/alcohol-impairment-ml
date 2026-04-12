@@ -1,3 +1,6 @@
+#Final gait alignment pipeline
+#Aligns accelerometer data with TAC readings and generates labeled time-series data per participant
+
 from pathlib import Path
 import pandas as pd
 
