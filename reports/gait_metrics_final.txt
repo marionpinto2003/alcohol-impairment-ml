@@ -1,0 +1,13 @@
+Accuracy: 0.4923
+Precision: 0.2236
+Recall: 0.2716
+F1: 0.2453
+ROC-AUC: 0.3442
+
+Confusion Matrix:
+[[452, 316],
+ [244, 91]]
+
+Evaluation method: GroupKFold
+Grouping variable: participant_id (pid)
+Model: Random Forest (n_estimators=200)
